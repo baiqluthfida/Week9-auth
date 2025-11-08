@@ -1,107 +1,55 @@
-const db = require("../config/db.js");
-const jwt = require("jsonwebtoken");
-const bcrypt = require("bcrypt");
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import db from "../config/db.js";
 
-//validasi input - pastikan username dan password ada
-exports.register = async (req, res) => {
-  try {
-    const { username, password } = req.body;
+// REGISTER USER
+export const register = (req, res) => {
+  const { username, password } = req.body;
+  if (!username || !password)
+    return res
+      .status(400)
+      .json({ message: "Username dan password wajib diisi" });
 
-    if (!username || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Username and password are required",
-      });
-    }
+  const checkUser = "SELECT * FROM users WHERE username = ?";
+  db.query(checkUser, [username], (err, result) => {
+    if (err) return res.status(500).json({ message: err.message });
+    if (result.length > 0)
+      return res.status(400).json({ message: "Username sudah digunakan" });
 
-    //cek apakah username sudah ada di database
-    const [existingUsers] = await db.query(
-      "SELECT * FROM users WHERE username = ?",
-      [username]
-    );
-    if (existingUsers.length > 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Username already exists",
-      });
-    }
-
-    //hash password dengan bcrypt (salt rounds = 10)
     const hashedPassword = bcrypt.hashSync(password, 10);
-
-    //insert user baru ke database
-    const [result] = await db.query(
-      "INSERT INTO users (username, password) VALUES (?, ?)",
-      [username, hashedPassword]
-    );
-
-    //response
-    res.status(201).json({
-      success: true,
-      message: "User registered successfully",
-      data: {
-        id: result.insertId,
-        username,
-      },
+    const sql = "INSERT INTO users (username, password) VALUES (?, ?)";
+    db.query(sql, [username, hashedPassword], (err2) => {
+      if (err2) return res.status(500).json({ message: err2.message });
+      res.status(201).json({ message: "Registrasi berhasil" });
     });
-  } catch (error) {
-    //handle error
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
+  });
 };
 
-exports.login = async (req, res) => {
-  try {
-    //ambil username dan password dari request body
-    const { username, password } = req.body;
+// LOGIN USER
+export const login = (req, res) => {
+  const { username, password } = req.body;
+  if (!username || !password)
+    return res
+      .status(400)
+      .json({ message: "Username dan password wajib diisi" });
 
-    //validasi input - pastikan username dan passoword ada
-    if (!username || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Username and password are required",
-      });
-    }
+  const sql = "SELECT * FROM users WHERE username = ?";
+  db.query(sql, [username], (err, result) => {
+    if (err) return res.status(500).json({ message: err.message });
+    if (result.length === 0)
+      return res.status(400).json({ message: "User tidak ditemukan" });
 
-    //cari user berdasarkan username
-    const [result] = await db.query("SELECT * FROM users WHERE username = ?", [
-      username,
-    ]);
     const user = result[0];
+    const match = bcrypt.compareSync(password, user.password);
+    if (!match) return res.status(401).json({ message: "Password salah" });
 
-    if (!user || !bcrypt.compareSync(password, user.password)) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid username or password",
-      });
-    }
-
-    //generate JWT token dengan payload user info
     const token = jwt.sign(
+      { id: user.id, username: user.username },
+      process.env.JWT_SECRET,
       {
-        id: user.id, //payload
-        username: user.username,
-      },
-      process.env.JWT_SECRET, //secret key
-      {
-        expiresIn: "1h", //token berlaku 1 jam
+        expiresIn: "1h",
       }
     );
-
-    //respon sukses dengan token
-    res.json({
-      success: true,
-      message: "User logged in successfully",
-      token,
-    });
-  } catch (error) {
-    //handle error
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
+    res.json({ message: "Login berhasil", token });
+  });
 };

@@ -18,16 +18,11 @@ Setelah password di-hash, server menyimpan data user baru ke tabel users pada My
 Server kemudian mengembalikan response berupa pesan sukses dan data user yang telah
 terdaftar, tanpa menampilkan password. Contoh hasil respon sukses:
 {
-"success": true,
 "message": "User registered successfully",
-"data": {
-"id": 1,
-"username": "aditya"
-}
 }
 Artinya, user berhasil diregistrasi dan bisa melanjutkan ke proses login. Jika username
 sudah digunakan, maka server akan mengirimkan pesan bahwa username sudah terdaftar.
-![alt text](<Screenshot 2025-11-03 235025.png>)
+![alt text](<Screenshot 2025-11-09 003652.png>)
 
 ### Proses Login (POST /auth/login)
 
@@ -41,17 +36,15 @@ Token JWT berfungsi sebagai tanda pengenal digital yang dikirimkan oleh client s
 kali mengakses endpoint yang dilindungi, misalnya /cars. Server akan memverifikasi token
 tersebut sebelum memberikan respon. Contoh respon sukses login:
 {
-"success": true,
 "message": "User logged in successfully",
 "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 }
 Jika login gagal (username tidak ditemukan atau password salah), server akan mengirim
 respon error seperti:
 {
-"success": false,
 "message": "Invalid username or password"
 }
-![alt text](<Screenshot 2025-11-05 002306.png>)
+![alt text](<Screenshot 2025-11-09 003722.png>)
 
 ### kesimpulan
 

@@ -1,15 +1,9 @@
-const express = require("express");
-const authController = require("../controller/authController.js");
+import express from "express";
+import { register, login } from "../controller/authController.js";
+
 const router = express.Router();
 
-// ✅ Route untuk register
-router.post("/register", (req, res) => {
-  res.json({ message: "Register berhasil!" });
-});
+router.post("/register", register);
+router.post("/login", login);
 
-// ✅ Route untuk login
-router.post("/login", (req, res) => {
-  res.json({ message: "Login berhasil!" });
-});
-
-module.exports = router;
+export default router;

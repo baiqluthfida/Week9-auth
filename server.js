@@ -1,16 +1,17 @@
-const express = require("express");
-const dotenv = require("dotenv");
-const authRoutes = require("./routes/authRoutes.js");
-const carRouter = require("./routes/carRoutes.js");
+import express from "express";
+import dotenv from "dotenv";
+import authRoutes from "./routes/authRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
 
 dotenv.config();
-const app = express();
 
+const app = express();
 app.use(express.json());
-app.use("/auth", authRoutes);
-app.use("/cars", carRouter);
+
+app.use("/api/auth", authRoutes);
+app.use("/api/products", productRoutes);
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server berjalan di http://localhost:${PORT}`);
-});
+app.listen(PORT, () =>
+  console.log(`Server running on http://localhost:${PORT}`)
+);
